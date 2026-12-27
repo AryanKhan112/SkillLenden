@@ -1,0 +1,104 @@
+[
+  [
+    [
+      "Map the journey",
+      "Start with one goal, like booking a hike. Draw the shortest path from search to a confirmed booking.",
+      "Sketch three screens. Label the one action that moves a traveler forward on each."
+    ],
+    [
+      "Build a component",
+      "Combine a label and icon with Auto Layout. Use padding to keep the spacing stable when the text grows.",
+      "Turn the button into a component. Test a much longer label in an instance."
+    ],
+    [
+      "Test the flow",
+      "Connect the main actions in Prototype mode. Ask someone to book without pointing to a button.",
+      "Watch where they hesitate. Change one label and run the same test again."
+    ]
+  ],
+  [
+    [
+      "Think in components",
+      "A component is a function returning UI. Pass data in props so one card can show many different people.",
+      "Sketch a ProfileCard that reads a name and a skill. Render it twice with different props."
+    ],
+    [
+      "Keep track of state",
+      "Use const [likes, setLikes] = useState(0). Updating state asks React to render a new view.",
+      "Connect a button to setLikes(n => n + 1). Display the count in its label."
+    ],
+    [
+      "Render a collection",
+      "Use map to turn each item into a card. Give each card a stable key from its data.",
+      "Filter a list by skill before mapping. Check what happens when there are no matches."
+    ]
+  ],
+  [
+    [
+      "Ask a precise question",
+      "A useful chart starts with a comparison. Define what each row represents before adding numbers.",
+      "List minutes studied per day. Mark missing records separately from days with zero minutes."
+    ],
+    [
+      "Inspect the data",
+      "In Python, df.info() shows column types and non-null counts. Check both before computing totals.",
+      "Find duplicates with df.duplicated().sum(). Inspect them before removing anything."
+    ],
+    [
+      "Choose a chart",
+      "Bars compare categories. Lines emphasize change over an ordered interval. Label axes and units.",
+      "Chart your weekly minutes. Write one sentence about what changed and what is still unknown."
+    ]
+  ],
+  [
+    [
+      "Find a story beat",
+      "A cut redirects attention. Put the viewer in the room with a wide shot before revealing a detail.",
+      "Choose a wide shot, a close-up and a reaction. Arrange them in that order."
+    ],
+    [
+      "Cut on motion",
+      "Split an action between two angles. Match the direction and speed on both sides of the cut.",
+      "Cut from a hand reaching for a door to a close-up of the handle turning."
+    ],
+    [
+      "Shape the rhythm",
+      "Short shots increase the pace. Holding a reaction can reveal more than adding another cut.",
+      "Export two versions with different reaction lengths. Ask a peer how the mood changed."
+    ]
+  ],
+  [
+    [
+      "Pick a focal point",
+      "Visual weight comes from scale, contrast and position. Decide which shape should be seen first.",
+      "Make one object twice as large. Squint to check whether it still leads the composition."
+    ],
+    [
+      "Control the light",
+      "A big soft light makes broad reflections. A small light creates harder shadow edges.",
+      "Place a white card opposite your light. Compare the shadow detail with and without it."
+    ],
+    [
+      "Balance the palette",
+      "Start with a dominant hue. Choose a quieter background and reserve contrast for the detail.",
+      "Build a three-color palette. Check whether the silhouette survives in grayscale."
+    ]
+  ],
+  [
+    [
+      "See the frame",
+      "Place the horizon high to emphasize the land or low to open up the sky. Keep it level.",
+      "Take both versions from the same spot. Compare how large the subject feels."
+    ],
+    [
+      "Freeze or blur",
+      "A faster shutter freezes movement but admits less light. A slower shutter records the path of motion.",
+      "Photograph moving water at two speeds. Use a stable support for the slower frame."
+    ],
+    [
+      "Edit a sequence",
+      "A wide shot establishes place. A human figure gives scale. A detail adds texture to the story.",
+      "Choose just three photographs of one place. Ask a friend what connects them."
+    ]
+  ]
+]
