@@ -1,5 +1,9 @@
+import { Chart, Heatmap, Badge } from "./Activity";
+import { portrait, Burst } from "./Stage";
+import { RailControls } from "./core";
 import { useState, useEffect, useRef } from "react";
 import {
+  Share2,
   Menu,
   PanelLeft,
   Search,
@@ -79,7 +83,7 @@ import {
 import { Community, Messages, Tutor, Sessions, Room } from "./Social";
 import { useCallback } from "react";
 export default function Workspace() {
-  let { page, id, d, open } = useApp(),
+  let { page, id, arg, d, open } = useApp(),
     [collapsed, fold] = useState(false),
     [menu, show] = useState(false),
     [focus, focusOn] = useState(false),
@@ -91,6 +95,17 @@ export default function Workspace() {
     set(false);
     focusOn(false);
   }, [page, id]);
+  useEffect(() => {
+    const key = (e) => {
+      if (e.key === "Escape") {
+        show(false);
+        set(false);
+        focusOn(false);
+      }
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, []);
   let index = routes.indexOf(page),
     views = [
       Home,
@@ -141,7 +156,15 @@ export default function Workspace() {
         (focus ? "focus " : "")
       }
       onTouchStart={(e) => {
-        y.current = scrollY === 0 ? e.touches[0].clientY : -1;
+        y.current =
+          scrollY === 0 &&
+          innerWidth <= 950 &&
+          e.touches[0].clientY < 110 &&
+          !(e.target as HTMLElement).closest(
+            "canvas,.rail,.chatlog,input,textarea,video,button",
+          )
+            ? e.touches[0].clientY
+            : -1;
       }}
       onTouchMove={(e) => {
         if (y.current >= 0)
@@ -168,7 +191,17 @@ export default function Workspace() {
       )}
       <aside className="sidebar">
         <Logo />
-        {pages.map((_, i) => nav(i))}
+        {[
+          ["Learn", 0, 2, 1, 5, 15],
+          ["Connect", 3, 4, 6, 7, 11],
+          ["Progress", 8, 9, 10],
+          ["Account", 12, 13, 14],
+        ].map(([title, ...ids]) => (
+          <div key={title} className="navGroup">
+            <small>{title}</small>
+            {ids.map((i) => nav(i))}
+          </div>
+        ))}
       </aside>
       <section className="desk">
         <header className="topbar">
@@ -182,22 +215,55 @@ export default function Workspace() {
           >
             <PanelLeft />
           </Icon>
-          <button className="search" onClick={() => open("search")}>
+          <button
+            aria-label="Search"
+            className="search"
+            onClick={() => open("search")}
+          >
             <Search />
             <span>Search skills, people and courses</span>
             <kbd>Ctrl K</kbd>
           </button>
-          <span className="demo">Local demo</span>
+          <button
+            className="plain shareSite"
+            aria-label="Share site"
+            onClick={() =>
+              open(
+                "share",
+                "https://skilllenden-learn-together.humblegrove1024.chatgpt.site/",
+              )
+            }
+          >
+            <Share2 />
+            Share site
+          </button>
+          <span className="demo">Demo</span>
+          {page !== "tutor" && page !== "room" && (
+            <button
+              className="floatLumi"
+              aria-label="Ask Lumi"
+              onClick={() => open("lumi")}
+            >
+              <img src={art(4)} alt="" />
+            </button>
+          )}
           <Theme />
           <Icon label="Notifications" onClick={() => go("notifications")}>
             <Bell />
             {count > 0 && <em>{count}</em>}
           </Icon>
-          <button className="plain" onClick={() => go("profile")}>
+          <button
+            aria-label="My profile"
+            className="plain"
+            onClick={() => go("profile")}
+          >
             <Avatar size={39} />
           </button>
         </header>
-        <main className="page" key={page + id}>
+        <main
+          className={"page " + page + "Page"}
+          key={page + id + (page === "course" ? arg : "")}
+        >
           {index > 0 && (
             <div className="row between pageTitle">
               <h1>{pages[index]}</h1>
@@ -218,15 +284,6 @@ export default function Workspace() {
           )}
         </main>
       </section>
-      {page !== "tutor" && page !== "room" && (
-        <button
-          className="floatLumi"
-          aria-label="Ask Lumi"
-          onClick={() => open("lumi")}
-        >
-          <img src={art(4)} alt="" />
-        </button>
-      )}
       {create && (
         <div className="createMenu panel">
           {[
@@ -323,11 +380,7 @@ function Rail({ ids, title, to }: any) {
     <section>
       <div className="row between">
         <h3>{title}</h3>
-        <Arrows
-          change={(k) =>
-            ref.current.scrollBy({ left: 310 * k, behavior: "smooth" })
-          }
-        />
+        <RailControls rail={ref} reset={ids.join(",")} />
       </div>
       <div className="rail" ref={ref}>
         {ids.map((i) => (
@@ -339,6 +392,7 @@ function Rail({ ids, title, to }: any) {
 }
 function Banner({ discover = false }) {
   let { d } = useApp(),
+    [paused, pause] = useState(true),
     [n, set] = useState(0),
     change = (k) => set((n + k + (discover ? 6 : 5)) % (discover ? 6 : 5)),
     swipe = useSwipe(change),
@@ -346,13 +400,10 @@ function Banner({ discover = false }) {
       courses.find((c) => progress(d, c.id) > 0 && progress(d, c.id) < 100) ||
       courses.find((c) => d.learn.includes(c.topic)) ||
       courses[0];
-  useTimer(
-    8000,
-    () => change(1),
-    !matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  useTimer(8000, () => change(1), !paused);
   return (
-    <div className="banner" {...swipe}>
+    <div className={"banner billboard b" + n} {...swipe}>
+      <Burst />
       <div key={n}>
         <small>
           {discover
@@ -404,10 +455,24 @@ function Banner({ discover = false }) {
       </div>
       <img
         key={"img" + n}
-        src={discover ? cover(n) : art([0, 2, 1, 3, 4][n])}
+        src={
+          discover
+            ? cover(n)
+            : n === 0
+              ? cover(next.id)
+              : portrait([0, 2, 0, 1, 3][n])
+        }
         alt=""
       />
-      <Arrows change={change} />
+      <div className="bannerControl">
+        <Icon
+          label={paused ? "Play featured slides" : "Pause featured slides"}
+          onClick={() => pause(!paused)}
+        >
+          {paused ? <Play /> : <span>Ⅱ</span>}
+        </Icon>
+        <Arrows change={change} />
+      </div>
     </div>
   );
 }
@@ -484,7 +549,12 @@ function Home() {
         </div>
         <div className="col gap">
           <div className="panel col">
-            <h3>Weekly goal</h3>
+            <div className="row between">
+              <h3>Weekly goal</h3>
+              <Icon label="Edit weekly goal" onClick={() => go("settings")}>
+                <Settings />
+              </Icon>
+            </div>
             <div className="row">
               <Ring n={(week / (d.goal * 60)) * 100} />
               <p>
@@ -494,11 +564,16 @@ function Home() {
                 {week - last} min vs last week
               </p>
             </div>
-            <Chart data={stats.slice(7)} />
+            <Chart data={stats.slice(7)} compact />
             <button onClick={() => go("analytics")}>View analytics</button>
           </div>
           <div className="panel col">
-            <h3>Up next</h3>
+            <div className="between">
+              <h3>Up next</h3>
+              <Icon label="Schedule session" onClick={() => go("sessions")}>
+                <CalendarPlus />
+              </Icon>
+            </div>
             {events(d)
               .filter((s) => s.live || s.time > Date.now())
               .slice(0, 2)
@@ -544,36 +619,6 @@ export function Countdown({ s }) {
     </span>
   );
 }
-function Chart({ data }) {
-  let max = Math.max(...data, 1);
-  return (
-    <div className="bars">
-      {data.map((v, i) => (
-        <i
-          tabIndex={0}
-          key={i}
-          data-val={v + " min"}
-          aria-label={v + " minutes"}
-          style={{ height: Math.max(3, (v / max) * 95) + "%" }}
-        />
-      ))}
-    </div>
-  );
-}
-function Heatmap() {
-  let { d } = useApp();
-  return (
-    <div className="heat">
-      {values(d, 168).map((n, i) => (
-        <i
-          key={i}
-          title={stamp(Date.now() - (167 - i) * day) + " • " + n + " min"}
-          style={{ opacity: n ? Math.min(1, n / 110 + 0.18) : 0.09 }}
-        />
-      ))}
-    </div>
-  );
-}
 function Analytics() {
   let { d, open } = useApp(),
     [n, set] = useState(1),
@@ -614,27 +659,16 @@ function Analytics() {
           <h3>
             {total} minutes • last {len} {len === 1 ? "day" : "days"}
           </h3>
-          <Chart data={data} />
+          <Chart key={n} data={data} len={len} group={group} />
           <small>
-            Oldest to newest • {group} day{group === 1 ? "" : "s"} per bar
+            {len > 1
+              ? "Showing " +
+                group +
+                " day" +
+                (group === 1 ? "" : "s") +
+                " per interval, ending today."
+              : "Log practice or finish a lesson to add minutes."}
           </small>
-          <svg viewBox="0 0 320 120" width="100%">
-            <polygon
-              points={"0,115 " + pts.join(" ") + " 320,115"}
-              fill="var(--soft)"
-            />
-            <polyline
-              points={pts.join(" ")}
-              fill="none"
-              stroke="var(--primary)"
-              strokeWidth="3"
-            />
-            {pts.map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r="5" fill="var(--primary)">
-                <title>{data[i]} min</title>
-              </circle>
-            ))}
-          </svg>
         </div>
         <div className="panel col">
           <h3>Course mastery</h3>
@@ -742,13 +776,10 @@ function Course({ focus, focusOn }) {
   let { d, patch, id, arg, open, reward } = useApp(),
     i = +id || 0,
     c = courses[i],
-    j =
-      arg !== undefined
-        ? +arg
-        : Math.max(
-            0,
-            [0, 1, 2].findIndex((k) => !d.done.includes(i + "-" + k)),
-          ),
+    [initialLesson] = useState(
+      () => [0, 1, 2].find((k) => !d.done.includes(i + "-" + k)) ?? 0,
+    ),
+    j = arg !== undefined ? +arg : initialLesson,
     key = i + "-" + j,
     done = d.done.includes(key),
     v = useRef<HTMLVideoElement>(null),
@@ -1021,7 +1052,8 @@ function MySkills() {
       ))}
       <h3>Mastery</h3>
       {courses.map((c) => (
-        <a key={c.id} href={"#/course/" + c.id}>
+        <a className="masteryLink" key={c.id} href={"#/course/" + c.id}>
+          <img src={cover(c.id)} alt="" />
           {c.topic} • {progress(d, c.id)}%<Bar n={progress(d, c.id)} />
         </a>
       ))}
@@ -1078,7 +1110,7 @@ export function Request({ i }) {
 function Exchange() {
   let { d, id, arg, open } = useApp(),
     filters = [
-      ["Skill", ...offer.slice(1)],
+      ["Skill", ...skills],
       ["Language", ...langs],
       ["Time zone", ...zones],
       ["Experience", ...levels],
@@ -1088,7 +1120,7 @@ function Exchange() {
     def = filters.map((a) => a[0]),
     [f, set] = useState(
       def.map((a, i) =>
-        !i && id && offer.includes(id + (arg ? "/" + arg : ""))
+        !i && id && skills.includes(id + (arg ? "/" + arg : ""))
           ? id + (arg ? "/" + arg : "")
           : a,
       ),
@@ -1116,7 +1148,7 @@ function Exchange() {
     swipe = useSwipe(move);
   return (
     <div className="col gap">
-      <div className="wrap">
+      <div className="filterstrip">
         {filters.map((a, j) => (
           <Choice
             key={j}
@@ -1153,6 +1185,7 @@ function Exchange() {
             key={i}
           >
             <div className="linkUp">
+              <Burst />
               <Avatar size={90} />
               <span />
               <Ring n={score(d, i)} />
@@ -1164,7 +1197,13 @@ function Exchange() {
               <b>Teaches {offer[i]}</b>
               <span className="chip">Wants {want[i]}</span>
             </div>
-            <small>{attrs(i).slice(1).join(" • ")}</small>
+            <div className="wrap attributes">
+              {attrs(i)
+                .slice(1)
+                .map((v) => (
+                  <small key={v}>{v}</small>
+                ))}
+            </div>
             <details>
               <summary>Why this match?</summary>
               <p>
@@ -1232,12 +1271,12 @@ function Awards() {
         {[...new Set<string>(d.awards)].map((s, i) => (
           <button
             key={s}
-            className="panel col"
+            className="panel col achievement"
             onClick={() =>
               open("share", d.name + " unlocked " + s + " on SkillLenden!")
             }
           >
-            <img width="130" src={art(i % 4)} alt="" />
+            <Badge name={s} />
             {s}
           </button>
         ))}
@@ -1272,8 +1311,11 @@ function Board() {
       <button onClick={() => patch({ compete: !d.compete })}>
         {d.compete ? "Leave leaderboard" : "Join leaderboard"}
       </button>
+      {!rows.length && (
+        <Empty>Follow a classmate to see their progress here.</Empty>
+      )}
       {rows.map((r, i) => (
-        <div key={r.i} className="panel row">
+        <div key={r.i} className="panel row rank">
           <b>#{i + 1}</b>
           <Person i={r.i} action={<b>{r.xp} XP</b>} />
         </div>
@@ -1285,8 +1327,13 @@ function Notifications() {
   let { d, patch } = useApp();
   return (
     <div className="col">
-      <button onClick={() => patch({ read: d.notifications.length })}>
-        Mark all as read
+      <button
+        disabled={d.read === d.notifications.length}
+        onClick={() => patch({ read: d.notifications.length })}
+      >
+        {d.read === d.notifications.length
+          ? "All caught up"
+          : "Mark all as read"}
       </button>
       {d.notifications.map((s, i) => (
         <p
@@ -1367,8 +1414,18 @@ function Profile() {
           ) : (
             <button onClick={() => go("settings")}>Edit profile</button>
           )}
-          <button onClick={() => open("share", location.href)}>
-            Share profile
+          <button
+            onClick={() =>
+              open(
+                "share",
+                i
+                  ? "https://skilllenden-learn-together.humblegrove1024.chatgpt.site/#/profile/" +
+                      i
+                  : "https://skilllenden-learn-together.humblegrove1024.chatgpt.site/",
+              )
+            }
+          >
+            {i ? "Share profile" : "Share SkillLenden"}
           </button>
         </div>
       </div>
@@ -1487,6 +1544,24 @@ function Preferences() {
         <h3>Interests</h3>
         <SelectSkills field="interests" />
         <button onClick={() => open("skills")}>Edit skills</button>
+        {!!d.blocked.length && (
+          <>
+            <h3>Blocked students</h3>
+            {d.blocked.map((i) => (
+              <Person
+                key={i}
+                i={i}
+                action={
+                  <button
+                    onClick={() => patch({ blocked: toggle(d.blocked, i) })}
+                  >
+                    Unblock
+                  </button>
+                }
+              />
+            ))}
+          </>
+        )}
         <h3>Local account</h3>
         <small>{account || "Arman demo"} • Only on this device</small>
         <button onClick={() => open("login")}>Switch account</button>

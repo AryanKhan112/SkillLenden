@@ -22,6 +22,7 @@ import {
   times,
   people,
   courses,
+  skills,
   pages,
   routes,
   stamp,
@@ -30,10 +31,12 @@ import { Landing, Preview } from "./Landing";
 import "./style.css";
 import "./app.css";
 import "./mobile.css";
+import "./studio.css";
+import "./workbench.css";
 const Workspace = lazy(() => import("./Workspace"));
 const Features = lazy(() => import("./Features"));
 const Loader = () => (
-  <div className="loading">
+  <div className="loading" role="status">
     <img src={resource("/cap.svg")} alt="Loading SkillLenden" />
   </div>
 );
@@ -59,7 +62,9 @@ function parse() {
 function App() {
   let [path, route] = useState(parse),
     [page, id, arg] = path,
-    [theme, choose] = useState(Number(localStorage.getItem("theme")) || 0),
+    [theme, choose] = useState(
+      [0, 1, 2][Number(localStorage.getItem("theme"))] ?? 0,
+    ),
     [account, setAccount] = useState(localStorage.getItem("sl-user") || ""),
     [d, setD] = useState(() => read("sl:" + account, init())),
     [modal, setModal] = useState(null),
@@ -75,7 +80,10 @@ function App() {
     clearTimeout(tm.current);
     tm.current = window.setTimeout(() => notify(""), 3000);
   }
+  const activeAccount = useRef(account);
+  activeAccount.current = account;
   function patch(v) {
+    if (account !== activeAccount.current) return;
     setD((prev) => ({
       ...prev,
       ...(typeof v === "function" ? v(prev) : v),
@@ -94,7 +102,7 @@ function App() {
     setAccount(key);
     setD(next);
     close();
-    go(name ? "onboarding" : key === "logout" ? "" : "dashboard");
+    go(name ? "onboarding" : "dashboard");
   }
   function reward(label, xp = 50) {
     patch((s) => ({
@@ -122,7 +130,7 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = String(theme);
     localStorage.setItem("sl-visited", "1");
-    let timer = setTimeout(() => start(false), 830);
+    let timer = setTimeout(() => start(false), 560);
     let change = () => {
         route(parse());
         close();
@@ -245,15 +253,19 @@ function Dialogs() {
       </Modal>
     );
   if (type === "search") return <SearchDialog />;
-  if (type === "share")
+  if (type === "share") {
+    const value = data.startsWith("file:")
+      ? "https://skilllenden-learn-together.humblegrove1024.chatgpt.site/" +
+        (data.split("#")[1] ? "#" + data.split("#")[1] : "")
+      : data;
     return (
       <Modal title="Share with a friend" close={close}>
-        <input value={data} readOnly onFocus={(e) => e.target.select()} />
+        <input value={value} readOnly onFocus={(e) => e.target.select()} />
         <button
           className="primary"
           onClick={async () => {
             try {
-              await navigator.clipboard.writeText(data);
+              await navigator.clipboard.writeText(value);
               close();
               toast("Copied to clipboard");
             } catch {
@@ -268,7 +280,7 @@ function Dialogs() {
           target="_blank"
           rel="noreferrer"
           href={
-            "https://twitter.com/intent/tweet?text=" + encodeURIComponent(data)
+            "https://twitter.com/intent/tweet?text=" + encodeURIComponent(value)
           }
         >
           Share on X
@@ -278,6 +290,7 @@ function Dialogs() {
         </small>
       </Modal>
     );
+  }
   if (type === "reward")
     return (
       <Modal title="Achievement unlocked" close={close} cls="celebrate">
@@ -327,6 +340,7 @@ function SearchDialog() {
   let results = [
     ...pages.map((v, i) => [v, routes[i]]),
     ...courses.map((c) => [c.title, "course/" + c.id]),
+    ...skills.map((s) => [s + " mentors", "exchange/" + encodeURIComponent(s)]),
     ...people.slice(1).map((p, i) => [p, "profile/" + (i + 1)]),
     ...d.posts.map((p) => [p.text, "community/post/" + p.id]),
   ].filter(([v]) => v.toLowerCase().includes(q.toLowerCase()));

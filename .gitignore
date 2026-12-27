@@ -3,3 +3,6 @@ dist
 .env*
 *.log
 .sites-runtime
+
+.openai/
+SkillLenden.html

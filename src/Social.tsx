@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import {
+  ImagePlus,
+  Braces,
+  ChartColumn,
   Heart,
   MessageCircle,
   Bookmark,
@@ -130,27 +133,66 @@ export const seed = [
   likes: [245, 115, 83, 49, 210, 89, 51, 36, 13, 71, 30][i],
   age: (i + 1) * 2 + "h ago",
 }));
+const replies = [
+  [
+    "Keep the map! I’d also show the trail length near the dates.",
+    "That would save a trip back to the details page. Thanks!",
+  ],
+  [
+    "Does this help if two updates happen in the same click?",
+    "Yes. Each updater receives the result of the one before it.",
+  ],
+  [
+    "I have a messy CSV of bike rides we can use.",
+    "Bring it along. We can compare missing values with zeroes.",
+  ],
+  [
+    "The door example made the idea click.",
+    "Try it with a moving bicycle next.",
+  ],
+  [
+    "The edge light on the ear cup looks great.",
+    "That was a white card just outside the frame.",
+  ],
+  [
+    "I switch on grid lines and check the verticals of distant trees.",
+    "I’ll try both on my next hike.",
+  ],
+  [
+    "Can we do this with dates stored as strings?",
+    "Yes. Start with a copy so the raw values are safe.",
+  ],
+  [
+    "How are you handling long labels?",
+    "The parent uses auto layout and the label can wrap.",
+  ],
+  [
+    "Use map when you need an array of elements back.",
+    "That explains the empty list I kept getting.",
+  ],
+  [
+    "I’d love to see a behind-the-scenes shot of the edit.",
+    "I’ll bring the timeline to our next critique.",
+  ],
+  [
+    "I tried this with three shots from my commute.",
+    "That sounds like a good way to practice sequencing.",
+  ],
+];
+function thread(id) {
+  const k = Number(id.slice(1));
+  if (!id.startsWith("p") || !replies[k]) return [];
+  return replies[k].map((text, j) => ({
+    id: j + 1,
+    parent: j ? 1 : null,
+    i: j ? k + 1 : ((k + 1) % 11) + 1,
+    text,
+  }));
+}
 function Comment({ id, parent = null, level = 0 }: any) {
   let { d, patch } = useApp(),
     [reply, set] = useState(false),
-    all =
-      d.comments[id] ||
-      (id === "p0"
-        ? [
-            {
-              id: 1,
-              parent: null,
-              i: 2,
-              text: "Keep the map! I’d also show the trail length near the dates.",
-            },
-            {
-              id: 2,
-              parent: 1,
-              i: 1,
-              text: "That would save a trip back to the details page. Thanks!",
-            },
-          ]
-        : []);
+    all = d.comments[id] || thread(id);
   return (
     <div className="comments">
       {all
@@ -214,7 +256,10 @@ function Post({ p }) {
   return (
     <article
       className="panel post col"
-      onDoubleClick={() => !reaction && react("Love")}
+      onDoubleClick={(e) => {
+        if (!(e.target as HTMLElement).closest("button,input,a") && !reaction)
+          react("Love");
+      }}
     >
       <Person
         i={p.author}
@@ -253,7 +298,17 @@ function Post({ p }) {
           )}
         </div>
       )}
-      <p>{p.text}</p>
+      <p>
+        {p.text.split(/(#[a-zA-Z0-9]+)/g).map((v, i) =>
+          i % 2 ? (
+            <b className="hashtag" key={i}>
+              {v}
+            </b>
+          ) : (
+            v
+          ),
+        )}
+      </p>
       {p.url && (
         <a href={p.url} target="_blank" rel="noreferrer">
           Open resource
@@ -316,7 +371,7 @@ function Post({ p }) {
             onClick={() => set(!comments)}
           >
             <MessageCircle />
-            {d.comments[p.id]?.length ?? (p.id === "p0" ? 2 : 0)}
+            {d.comments[p.id]?.length ?? thread(p.id).length}
           </button>
         </div>
         <div className="row">
@@ -325,7 +380,11 @@ function Post({ p }) {
             onClick={() =>
               open(
                 "share",
-                location.href.split("#")[0] + "#/community/post/" + p.id,
+                p.author
+                  ? "https://skilllenden-learn-together.humblegrove1024.chatgpt.site/#/community/post/" +
+                      p.id
+                  : p.text +
+                      " — https://skilllenden-learn-together.humblegrove1024.chatgpt.site/",
               )
             }
           >
@@ -343,15 +402,29 @@ function Post({ p }) {
           </Icon>
         </div>
       </div>
-      {comments && <Comment id={p.id} />}
+      {comments ? (
+        <Comment id={p.id} />
+      ) : (
+        thread(p.id).length > 0 && (
+          <button className="replypeek" onClick={() => set(true)}>
+            <Avatar i={thread(p.id)[0].i} size={29} />
+            <span>
+              <b>{people[thread(p.id)[0].i].split(" ")[0]}</b>{" "}
+              {thread(p.id)[0].text}
+            </span>
+          </button>
+        )
+      )}
     </article>
   );
 }
 export function Community() {
   let { d, id, arg, open, patch } = useApp(),
-    [tab, set] = useState(0),
+    [tab, set] = useState(id === "feed" ? Number(arg) || 0 : 0),
     [topic, choose] = useState(
-      id && id !== "post" ? id + (arg ? "/" + arg : "") : "All topics",
+      id && id !== "post" && id !== "feed"
+        ? id + (arg ? "/" + arg : "")
+        : "All topics",
     ),
     all = [...d.posts, ...seed].filter((p) => !d.blocked.includes(p.author)),
     posts = all.filter(
@@ -363,19 +436,66 @@ export function Community() {
     );
   if (tab === 2) posts.sort((a, b) => (b.likes || 0) - (a.likes || 0));
   return (
-    <div className="split">
+    <div className="split feed">
       <div className="col">
-        <button className="panel row composer" onClick={() => open("post")}>
-          <Avatar />
-          Share what you’re learning…
-          <PenLine />
-        </button>
+        {id === "post" ? (
+          <button onClick={() => go("community")}>View full community</button>
+        ) : (
+          <div className="studioRail">
+            {seed
+              .filter(
+                (p) =>
+                  p.files?.[0] &&
+                  p.kind !== "Video" &&
+                  !d.blocked.includes(p.author),
+              )
+              .slice(0, 5)
+              .map((p, k) => (
+                <button
+                  key={p.id}
+                  onClick={() => go("community/post/" + p.id)}
+                  style={{ backgroundImage: 'url("' + p.files[0] + '")' }}
+                >
+                  <Avatar i={p.author} size={34} />
+                  <b>
+                    {
+                      [
+                        "Travel app",
+                        "Color study",
+                        "In the Alps",
+                        "Prototyping",
+                        "Edit suite",
+                      ][k]
+                    }
+                  </b>
+                </button>
+              ))}
+          </div>
+        )}
+        <div className="panel compose">
+          <button className="row composer plain" onClick={() => open("post")}>
+            <Avatar />
+            Share what you’re learning…
+            <PenLine />
+          </button>
+          <div className="row fastPost">
+            {[ImagePlus, Braces, ChartColumn].map((C, i) => (
+              <button
+                key={i}
+                onClick={() => open("post", ["Project", "Code", "Poll"][i])}
+              >
+                <C />
+                {["Project", "Code", "Poll"][i]}
+              </button>
+            ))}
+          </div>
+        </div>
         <Tabs
           items={["For You", "Following", "Trending", "Saved"]}
           value={tab}
           onChange={(v) => {
-            set(v);
-            if (id === "post") go("community");
+            if (id === "post") go("community/feed/" + v);
+            else set(v);
           }}
         />
         <div className="wrap">
@@ -396,8 +516,18 @@ export function Community() {
         {!posts.length && <Empty>No posts here yet. Start a discussion!</Empty>}
       </div>
       <aside className="col">
+        <div className="livePromo">
+          <span>
+            <i /> Open practice room
+          </span>
+          <h3>Figma prototype clinic</h3>
+          <button onClick={() => go("room/demo0")}>Join session</button>
+        </div>
         <div className="panel col">
           <h3>My communities</h3>
+          {!d.groups.length && (
+            <small>Choose a topic and join a group to add it here.</small>
+          )}
           <div className="wrap">
             {d.groups.map((s) => (
               <button key={s} onClick={() => choose(s)}>
@@ -486,7 +616,7 @@ function Recorder({ send }) {
 }
 export function Messages() {
   let { d, patch, id, toast, open } = useApp(),
-    i = Number(id) || 1,
+    i = Number.isInteger(+id) && +id > 0 && +id <= 12 ? +id : 1,
     group = i === 12,
     [q, set] = useState(""),
     [typing, show] = useState(false),
@@ -524,7 +654,7 @@ export function Messages() {
     if (last.current) last.current.scrollTop = last.current.scrollHeight;
   }, [list.length, typing]);
   return (
-    <div className="chatgrid">
+    <div className="chatgrid conversations">
       <aside className="panel col">
         <input
           type="search"
@@ -532,25 +662,34 @@ export function Messages() {
           onChange={(e) => set(e.target.value)}
           placeholder="Search people or history"
         />
-        {[...people.slice(1), "Design group"]
-          .map((p, k) => [p, k + 1])
-          .filter(
-            ([p, k]: any) =>
-              p.toLowerCase().includes(q.toLowerCase()) ||
-              d.chats[k]?.some((m) =>
-                m.text?.toLowerCase().includes(q.toLowerCase()),
-              ),
-          )
-          .map(([p, k]: any) => (
-            <button
-              key={k}
-              aria-pressed={i === k}
-              onClick={() => go("messages/" + k)}
-            >
-              {k === 12 ? <Users /> : <Avatar i={k} size={31} />}
-              {p}
-            </button>
-          ))}
+        <div className="chatPeople">
+          {[...people.slice(1), "Design group"]
+            .map((p, k) => [p, k + 1])
+            .filter(
+              ([p, k]: any) =>
+                p.toLowerCase().includes(q.toLowerCase()) ||
+                d.chats[k]?.some((m) =>
+                  m.text?.toLowerCase().includes(q.toLowerCase()),
+                ),
+            )
+            .map(([p, k]: any) => (
+              <button
+                key={k}
+                aria-pressed={i === k}
+                onClick={() => go("messages/" + k)}
+              >
+                {k === 12 ? <Users /> : <Avatar i={k} size={31} />}
+                <span>
+                  {p}
+                  <small>
+                    {d.chats[k]?.at(-1)?.text ||
+                      (k === 12 ? "Group chat" : offer[k])}
+                  </small>
+                </span>
+              </button>
+            ))}
+          <small className="noChat">No matches. Try another name.</small>
+        </div>
       </aside>
       <div className="panel col">
         <div className="row between">
@@ -850,9 +989,20 @@ export function Tutor({ compact = false }: { compact?: boolean }) {
   );
 }
 export function Sessions() {
-  let { page, d, patch, open, toast } = useApp(),
-    [date, choose] = useState(""),
-    [month, move] = useState(0),
+  let { page, id, d, patch, open, toast } = useApp(),
+    initial =
+      page === "calendar" && /^\d{4}-\d{2}-\d{2}$/.test(id)
+        ? new Date(id + "T12:00:00")
+        : null,
+    today = new Date(),
+    [date, choose] = useState(initial && !isNaN(+initial) ? id : ""),
+    [month, move] = useState(
+      date
+        ? (initial.getFullYear() - today.getFullYear()) * 12 +
+            initial.getMonth() -
+            today.getMonth()
+        : 0,
+    ),
     first = new Date();
   first.setDate(1);
   first.setMonth(first.getMonth() + month);
@@ -925,7 +1075,11 @@ export function Sessions() {
       )}
       <div className="duo">
         {shown.map((s) => (
-          <div className="panel col" key={s.id}>
+          <div className="panel col appointment" key={s.id}>
+            <div className="calDate">
+              <b>{new Date(s.time).getDate()}</b>{" "}
+              {new Date(s.time).toLocaleDateString("en", { month: "short" })}
+            </div>
             <div className="row between">
               <span className="chip">
                 <Countdown s={s} />
@@ -946,21 +1100,31 @@ export function Sessions() {
             {!s.peer && <Stack />}
             <div className="wrap">
               <button className="primary" onClick={() => go("room/" + s.id)}>
-                Join session
+                {s.live ||
+                (s.time <= Date.now() && Date.now() - s.time < 3600000)
+                  ? "Join session"
+                  : "Open practice room"}
               </button>
               <Icon
                 label="Set local reminder"
                 aria-pressed={d.reminders.includes(s.id)}
                 onClick={() => {
-                  let off = d.reminders.includes(s.id);
+                  let off = d.reminders.includes(s.id),
+                    note =
+                      "Reminder • " +
+                      s.title +
+                      " " +
+                      (s.live ? "Open practice room" : dateName(s.time)),
+                    ix = d.notifications.indexOf(note);
                   patch({
                     reminders: toggle(d.reminders, s.id),
                     notifications: off
-                      ? d.notifications
-                      : [
-                          "Reminder • " + s.title + " " + dateName(s.time),
-                          ...d.notifications,
-                        ],
+                      ? d.notifications.filter((v) => v !== note)
+                      : [note, ...d.notifications],
+                    read:
+                      off && ix >= d.notifications.length - d.read
+                        ? Math.max(0, d.read - 1)
+                        : d.read,
                   });
                   toast(off ? "Reminder removed" : "Added to notifications");
                 }}

@@ -147,7 +147,9 @@ export default function Features() {
           let f = new FormData(e.currentTarget),
             time = +new Date(String(f.get("time"))),
             title = String(f.get("name")).trim();
-          if (time < Date.now() || !title) return;
+          if (!title) return toast("Add a session name");
+          if (!Number.isFinite(time) || time <= Date.now())
+            return toast("Choose a future date and time");
           save(
             {
               sessions: [
@@ -167,7 +169,7 @@ export default function Features() {
             },
             "Scheduled locally",
           );
-          go("calendar");
+          go("calendar/" + stamp(time));
         }}
       >
         <label>

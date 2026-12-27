@@ -605,3 +605,35 @@ export function SendForm({
     </form>
   );
 }
+export function RailControls({ rail, reset }: any) {
+  const [overflow, show] = useState(false);
+  useEffect(() => {
+    let el = rail.current;
+    if (!el) return;
+    const size = () => show(el.scrollWidth > el.clientWidth + 3);
+    el.scrollLeft = 0;
+    size();
+    let watch = new ResizeObserver(size);
+    watch.observe(el);
+    Array.from(el.children).forEach((child: Element) => watch.observe(child));
+    return () => watch.disconnect();
+  }, [reset]);
+  if (!overflow) return null;
+  function move(n) {
+    const el = rail.current,
+      w = el.firstElementChild?.offsetWidth + 20,
+      max = el.scrollWidth - el.clientWidth;
+    el.scrollTo({
+      left:
+        n > 0 && el.scrollLeft >= max - 5
+          ? 0
+          : n < 0 && el.scrollLeft < 4
+            ? max
+            : el.scrollLeft + w * n,
+      behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+  return <Arrows change={move} />;
+}

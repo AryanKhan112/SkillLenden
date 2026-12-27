@@ -4,13 +4,7 @@ A responsive peer-learning demo with a public site, an interactive tour and a st
 
 ## Try it
 
-Open the supplied standalone **SkillLenden.html** in a recent desktop browser with JavaScript and site storage enabled. For the most reliable storage and media support use localhost or HTTPS. Choose **Log in** and **Explore as Arman** for sample activity, or use **Get Started Free** with a fictional email and a throwaway password for the onboarding flow. At phone widths, Log in is in the menu.
-
-The source archive includes the production build. From its extracted folder, with Python 3 installed, run the following command and visit http://127.0.0.1:4174 in your browser.
-
-```sh
-python -m http.server 4174 --bind 127.0.0.1 --directory dist
-```
+[Open SkillLenden](https://skilllenden-learn-together.humblegrove1024.chatgpt.site/) or [explore the sample dashboard](https://skilllenden-learn-together.humblegrove1024.chatgpt.site/#/dashboard). Choose **Get Started Free** with a fictional email and a practice password for onboarding. Changes stay in your browser.
 
 ## Develop
 
@@ -62,3 +56,5 @@ These are integration tasks. Adding credentials alone does not switch this front
 - `src/lessons.json` and `public/assets` include the sample lessons and media.
 
 The demo is suitable for product review. Full keyboard and screen-reader audits, real-device performance tests and cross-browser validation remain release work.
+The revised landing scenes live in src/Stage.tsx and src/studio.css. Interactive plots live in src/Activity.tsx. Workspace overrides are in src/workbench.css. See AUDIT.md for changes and test scope.
+
