@@ -1,6 +1,8 @@
-# SkillLenden
+# SkillLenden — React 19
 
-A responsive peer-learning demo with a public site, an interactive tour and a student workspace. Built with React 19, JavaScript (JSX), Vite, Motion, Lucide, Zod, local fonts and native browser media controls. No service credentials are required to try it.
+[![Built with React 19](https://img.shields.io/badge/React-19-20232a?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/) [![JavaScript JSX](https://img.shields.io/badge/JavaScript-JSX-20232a?style=for-the-badge&logo=javascript)](src/main.jsx)
+
+SkillLenden is a **React app built with plain JavaScript and JSX**. Students can trade skills, follow short lessons and share projects. Explore the [React components](src/) or start with [main.jsx](src/main.jsx).
 
 ## Try it
 
