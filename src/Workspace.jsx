@@ -4,7 +4,6 @@ import { RailControls } from "./core";
 import { useState, useEffect, useRef } from "react";
 import {
   Share2,
-  Menu,
   PanelLeft,
   Search,
   Bell,
@@ -18,25 +17,18 @@ import {
   List,
   Download,
   Focus,
-  Star,
   Users,
   GraduationCap,
   MessageCircle,
-  ChevronRight,
-  Heart,
   Medal,
   X,
   CalendarPlus,
-  Save,
   BookOpen,
   Settings,
-  LogOut,
-  Video,
 } from "lucide-react";
 import {
   Media,
   resource,
-  AppContext,
   useApp,
   go,
   Logo,
@@ -51,7 +43,6 @@ import {
   people,
   courses,
   cover,
-  photo,
   skills,
   Person,
   Arrows,
@@ -77,11 +68,8 @@ import {
   toggle,
   useTimer,
   useSwipe,
-  Stack,
-  dateName,
 } from "./core";
 import { Community, Messages, Tutor, Sessions, Room } from "./Social";
-import { useCallback } from "react";
 export default function Workspace() {
   let { page, id, arg, d, open } = useApp(),
     [collapsed, fold] = useState(false),
@@ -160,9 +148,7 @@ export default function Workspace() {
           scrollY === 0 &&
           innerWidth <= 950 &&
           e.touches[0].clientY < 110 &&
-          !(e.target as HTMLElement).closest(
-            "canvas,.rail,.chatlog,input,textarea,video,button",
-          )
+          !e.target.closest("canvas,.rail,.chatlog,input,textarea,video,button")
             ? e.touches[0].clientY
             : -1;
       }}
@@ -326,7 +312,7 @@ export function progress(d, i) {
     (d.done.filter((k) => k.startsWith(i + "-")).length / 3) * 100,
   );
 }
-function Card({ i, list = false }: { i: number; list?: boolean }) {
+function Card({ i, list = false }) {
   let { d, patch, open, toast } = useApp(),
     c = courses[i],
     p = progress(d, i),
@@ -374,8 +360,8 @@ function Card({ i, list = false }: { i: number; list?: boolean }) {
     </article>
   );
 }
-function Rail({ ids, title, to }: any) {
-  let ref = useRef<HTMLDivElement>(null);
+function Rail({ ids, title, to }) {
+  let ref = useRef(null);
   return (
     <section>
       <div className="row between">
@@ -523,7 +509,7 @@ function Home() {
               [Users, d.followers.length, "Followers", "profile"],
               [MessageCircle, d.invites.length, "Requests", "exchange"],
               [Medal, d.xp, "XP earned", "achievements"],
-            ].map(([C, v, label, to]: any, i) => (
+            ].map(([C, v, label, to], i) => (
               <button key={label} className="panel" onClick={() => go(to)}>
                 <C />
                 <b>{v}</b>
@@ -782,7 +768,7 @@ function Course({ focus, focusOn }) {
     j = arg !== undefined ? +arg : initialLesson,
     key = i + "-" + j,
     done = d.done.includes(key),
-    v = useRef<HTMLVideoElement>(null),
+    v = useRef(null),
     [tab, set] = useState(0);
   if (!c?.lessons[j]) return <Empty>Course not found.</Empty>;
   let [name, idea, task] = c.lessons[j],
@@ -1268,7 +1254,7 @@ function Awards() {
         </button>
       </div>
       <div className="cards">
-        {[...new Set<string>(d.awards)].map((s, i) => (
+        {[...new Set(d.awards)].map((s, i) => (
           <button
             key={s}
             className="panel col achievement"

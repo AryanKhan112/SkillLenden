@@ -1,6 +1,6 @@
 # SkillLenden
 
-A responsive peer-learning demo with a public site, an interactive tour and a student workspace. Built with React, TypeScript, Vite, Motion, Lucide, Zod, local fonts and native browser media controls. No service credentials are required to try it.
+A responsive peer-learning demo with a public site, an interactive tour and a student workspace. Built with React 19, JavaScript (JSX), Vite, Motion, Lucide, Zod, local fonts and native browser media controls. No service credentials are required to try it.
 
 ## Try it
 
@@ -43,18 +43,18 @@ These are integration tasks. Adding credentials alone does not switch this front
 | Supabase | Provision an instance with project URL and publishable key. Implement Auth, relational tables, access policies, Realtime and private Storage buckets. Replace local account, state and attachment adapters. Keep privileged credentials on the server. |
 | Google sign-in | Register an OAuth client, configure the redirect URL, and add the client ID and secret to the authentication provider. |
 | Email and alerts | Configure a verified sender, SMTP credentials or an email API key, signed recovery links, newsletter consent and reminder jobs. Local reminders only add an in-app notification. |
-| Lumi | Deploy an authenticated, rate-limited backend with a server-only AI provider key, model and attachment handling. Replace the scripted response function in Social.tsx with a streaming endpoint. |
+| Lumi | Deploy an authenticated, rate-limited backend with a server-only AI provider key, model and attachment handling. Replace the scripted response function in Social.jsx with a streaming endpoint. |
 | Live calls | Add a WebRTC meeting service, server-issued room credentials and signaling for participants. Current camera and screen previews stay on the device. |
 | Trust and safety | Implement moderation, enforce blocking on the server, protect uploads and handle abuse reports. Current report actions only save to the current browser. |
 
 ## Source map
 
-- `src/core.tsx` holds the shared UI, sample data, file helpers and scoring. `src/main.tsx` manages routing, account state, onboarding and app-level dialogs.
-- `src/Landing.tsx` contains the public site and product preview. `src/Workspace.tsx` contains the workspace shell, learning paths, analytics, skills, matching and profile pages.
-- `src/Social.tsx` contains the feed, messages, sessions and Lumi. `src/Features.tsx` contains forms and drawers.
+- `src/core.jsx` holds the shared UI, sample data, file helpers and scoring. `src/main.jsx` manages routing, account state, onboarding and app-level dialogs.
+- `src/Landing.jsx` contains the public site and product preview. `src/Workspace.jsx` contains the workspace shell, learning paths, analytics, skills, matching and profile pages.
+- `src/Social.jsx` contains the feed, messages, sessions and Lumi. `src/Features.jsx` contains forms and drawers.
 - `src/style.css`, `app.css` and `mobile.css` define themes, responsive layouts, motion and reduced-motion alternatives.
 - `src/lessons.json` and `public/assets` include the sample lessons and media.
 
 The demo is suitable for product review. Full keyboard and screen-reader audits, real-device performance tests and cross-browser validation remain release work.
-The revised landing scenes live in src/Stage.tsx and src/studio.css. Interactive plots live in src/Activity.tsx. Workspace overrides are in src/workbench.css. See AUDIT.md for changes and test scope.
+The revised landing scenes live in src/Stage.jsx and src/studio.css. Interactive plots live in src/Activity.jsx. Workspace overrides are in src/workbench.css. See AUDIT.md for changes and test scope.
 

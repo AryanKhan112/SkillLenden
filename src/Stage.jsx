@@ -5,16 +5,11 @@ import {
   Pause,
   Camera,
   Film,
-  Mic,
-  Code2,
-  PenTool,
   Check,
   MessagesSquare,
   Medal,
   ChartSpline,
   ChevronDown,
-  Clock,
-  BookOpen,
   Users,
 } from "lucide-react";
 import { SiReact, SiFigma } from "react-icons/si";
@@ -29,13 +24,9 @@ import {
   Avatar,
   Stack,
   Person,
-  art,
-  courses,
-  skills,
 } from "./core";
-export const portrait = (i: number) =>
-  resource("/assets/portrait" + i + ".webp");
-export function Burst({ rays = 12 }: { rays?: number }) {
+export const portrait = (i) => resource("/assets/portrait" + i + ".webp");
+export function Burst({ rays = 12 }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true">
       {Array.from({ length: rays }, (_, i) => (
@@ -107,7 +98,7 @@ export function Stage({ explore }) {
     [inView, visible] = useState(true),
     [hidden, hide] = useState(false),
     [focus, hold] = useState(false),
-    ref = useRef<HTMLElement>(null),
+    ref = useRef(null),
     { open, modal } = useApp();
   const move = (n) => set((i) => (i + n + 4) % 4),
     swipe = useSwipe(move),
@@ -282,7 +273,7 @@ export function Stage({ explore }) {
             <path d="M34 393v21m-10-11h21M536 519l19 16m-6-31 27 4m-37 21 4 22" />
           </svg>
           <div key={index} className="tagLayer">
-            {scene.tags.map(([C, eyebrow, course, route]: any, k) => (
+            {scene.tags.map(([C, eyebrow, course, route], k) => (
               <button
                 key={course}
                 className={"skillTag tag" + k}
@@ -338,7 +329,6 @@ export function Stage({ explore }) {
     </section>
   );
 }
-
 const steps = [
   [
     "Pick a project.",
@@ -366,7 +356,7 @@ const steps = [
   ],
 ];
 export function Walkthrough() {
-  const ref = useRef<HTMLElement>(null),
+  const ref = useRef(null),
     [active, set] = useState(0),
     reduce = useReducedMotion();
   useEffect(() => {

@@ -139,11 +139,10 @@ export const times = ["Evenings", "Weekends", "Mornings"],
   zones = ["Asia/Kolkata", "Europe/London", "America/New_York"],
   formats = ["Video", "Chat", "In person"],
   levels = ["Advanced", "Intermediate", "Beginner"];
-export const resource = (path: string): string =>
-  (window as any).skillAssets?.[path] || path;
-export const cover = (i: number) => resource("/assets/c" + (i % 6) + ".webp"),
-  art = (i: number) => resource("/assets/a" + i + ".webp"),
-  photo = (i: number) => resource("/assets/p" + i + ".jpg");
+export const resource = (path) => window.skillAssets?.[path] || path;
+export const cover = (i) => resource("/assets/c" + (i % 6) + ".webp"),
+  art = (i) => resource("/assets/a" + i + ".webp"),
+  photo = (i) => resource("/assets/p" + i + ".jpg");
 export const courses = [
   "Design your first app in Figma",
   "React from the ground up",
@@ -172,14 +171,14 @@ export const day = 86400000,
     new Date(t - new Date(t).getTimezoneOffset() * 60000)
       .toISOString()
       .slice(0, 10);
-export const dateName = (t: number) =>
+export const dateName = (t) =>
   new Date(t).toLocaleString("en", {
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
   });
-export const init = (name = "Arman", demo = true): any => ({
+export const init = (name = "Arman", demo = true) => ({
   name,
   bio: demo
     ? "Full-stack developer learning to turn useful tools into intuitive experiences."
@@ -279,14 +278,14 @@ export function events(d) {
     })),
   ].sort((a, b) => a.time - b.time);
 }
-export const AppContext = createContext<any>(null),
+export const AppContext = createContext(null),
   useApp = () => useContext(AppContext);
-export const go = (route: string) => {
+export const go = (route) => {
   location.hash = "/" + route;
 };
-export const toggle = (arr: any[], v: any) =>
+export const toggle = (arr, v) =>
   arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
-export function useTimer(ms: number, fn: () => void, on = true) {
+export function useTimer(ms, fn, on = true) {
   let f = useRef(fn);
   f.current = fn;
   useEffect(() => {
@@ -295,7 +294,7 @@ export function useTimer(ms: number, fn: () => void, on = true) {
     return () => clearInterval(t);
   }, [ms, on]);
 }
-export function useSwipe(move: (i: number) => void) {
+export function useSwipe(move) {
   let x = useRef(0);
   return {
     onTouchStart: (e) => (x.current = e.touches[0].clientX),
@@ -313,7 +312,7 @@ export function Logo() {
     </a>
   );
 }
-export function Avatar({ i = 0, size = 42 }: { i?: number; size?: number }) {
+export function Avatar({ i = 0, size = 42 }) {
   let { d } = useApp();
   return (
     <img
@@ -334,15 +333,7 @@ export function Stack() {
     </div>
   );
 }
-export function Person({
-  i,
-  sub,
-  action,
-}: {
-  i: number;
-  sub?: any;
-  action?: any;
-}) {
+export function Person({ i, sub, action }) {
   let { d } = useApp();
   return (
     <div className="row person">
@@ -357,13 +348,7 @@ export function Person({
     </div>
   );
 }
-export function Icon({
-  label,
-  children,
-  onClick,
-  className = "",
-  ...rest
-}: any) {
+export function Icon({ label, children, onClick, className = "", ...rest }) {
   return (
     <button
       title={label}
@@ -376,7 +361,7 @@ export function Icon({
     </button>
   );
 }
-export function Tabs({ items, value, onChange }: any) {
+export function Tabs({ items, value, onChange }) {
   return (
     <div className="tabs">
       {items.map((v, i) => (
@@ -387,7 +372,7 @@ export function Tabs({ items, value, onChange }: any) {
     </div>
   );
 }
-export function Empty({ children }: any) {
+export function Empty({ children }) {
   return (
     <div className="empty">
       <Orbit />
@@ -417,7 +402,7 @@ export function Ring({ n }) {
     </div>
   );
 }
-export function Choice({ options, value, onChange, label }: any) {
+export function Choice({ options, value, onChange, label }) {
   return (
     <label className="select">
       <select
@@ -502,8 +487,8 @@ export function Arrows({ change }) {
     </div>
   );
 }
-export function Modal({ title, close, children, cls = "" }: any) {
-  let ref = useRef<HTMLDialogElement>(null);
+export function Modal({ title, close, children, cls = "" }) {
+  let ref = useRef(null);
   useEffect(() => {
     let el = ref.current;
     el.showModal();
@@ -535,13 +520,13 @@ export function Modal({ title, close, children, cls = "" }: any) {
     </dialog>
   );
 }
-export async function upload(file: File) {
+export async function upload(file) {
   if (!file || file.size > 25e6) throw Error("Choose a file under 25 MB.");
   let id = crypto.randomUUID();
   await set(id, file);
   return { id, type: file.type, name: file.name };
 }
-export function Media({ file, zoom = true }: any) {
+export function Media({ file, zoom = true }) {
   let [url, change] = useState(typeof file === "string" ? file : ""),
     { open } = useApp();
   useEffect(() => {
@@ -582,7 +567,7 @@ export function SendForm({
   send,
   placeholder = "Write a message…",
   button = "Send",
-}: any) {
+}) {
   return (
     <form
       className="row"
@@ -605,7 +590,7 @@ export function SendForm({
     </form>
   );
 }
-export function RailControls({ rail, reset }: any) {
+export function RailControls({ rail, reset }) {
   const [overflow, show] = useState(false);
   useEffect(() => {
     let el = rail.current;
@@ -615,7 +600,7 @@ export function RailControls({ rail, reset }: any) {
     size();
     let watch = new ResizeObserver(size);
     watch.observe(el);
-    Array.from(el.children).forEach((child: Element) => watch.observe(child));
+    Array.from(el.children).forEach((child) => watch.observe(child));
     return () => watch.disconnect();
   }, [reset]);
   if (!overflow) return null;

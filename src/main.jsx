@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { z } from "zod";
 import { MotionConfig } from "motion/react";
-import { Check, Copy, Search } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import {
   Avatar,
   resource,
@@ -25,7 +25,6 @@ import {
   skills,
   pages,
   routes,
-  stamp,
 } from "./core";
 import { Landing, Preview } from "./Landing";
 import "./style.css";
@@ -74,7 +73,7 @@ function App() {
         !localStorage.getItem("sl-visited") &&
         !matchMedia("(prefers-reduced-motion: reduce)").matches,
     ),
-    tm = useRef<number>(0);
+    tm = useRef(0);
   function toast(s) {
     notify(s);
     clearTimeout(tm.current);
@@ -96,7 +95,7 @@ function App() {
   function close() {
     setModal(null);
   }
-  function login(key, name?) {
+  function login(key, name) {
     let next = name ? init(name, false) : read("sl:" + key, init());
     localStorage.setItem("sl-user", key);
     setAccount(key);

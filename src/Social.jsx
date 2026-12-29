@@ -8,23 +8,16 @@ import {
   Bookmark,
   Share2,
   Ellipsis,
-  Plus,
   Mic,
   Paperclip,
   Send,
   Video,
   MonitorUp,
-  Eraser,
   CalendarPlus,
-  Check,
   Bell,
-  Play,
   Flame,
-  Trash2,
   PenLine,
   ThumbsUp,
-  Sparkles,
-  X,
   Square,
   Download,
   Users,
@@ -51,7 +44,6 @@ import {
   toggle,
   events,
   stamp,
-  day,
   dateName,
   useTimer,
   useSwipe,
@@ -59,7 +51,7 @@ import {
   lessons,
   streak,
 } from "./core";
-import { Follow, Request, Countdown, Quiz, progress } from "./Workspace";
+import { Follow, Request, Countdown, Quiz } from "./Workspace";
 export const seed = [
   {
     author: 1,
@@ -189,7 +181,7 @@ function thread(id) {
     text,
   }));
 }
-function Comment({ id, parent = null, level = 0 }: any) {
+function Comment({ id, parent = null, level = 0 }) {
   let { d, patch } = useApp(),
     [reply, set] = useState(false),
     all = d.comments[id] || thread(id);
@@ -223,7 +215,7 @@ function Comment({ id, parent = null, level = 0 }: any) {
     </div>
   );
 }
-function CommentInput({ id, parent, all, done }: any) {
+function CommentInput({ id, parent, all, done }) {
   let { d, patch } = useApp();
   return (
     <SendForm
@@ -257,8 +249,7 @@ function Post({ p }) {
     <article
       className="panel post col"
       onDoubleClick={(e) => {
-        if (!(e.target as HTMLElement).closest("button,input,a") && !reaction)
-          react("Love");
+        if (!e.target.closest("button,input,a") && !reaction) react("Love");
       }}
     >
       <Person
@@ -630,7 +621,7 @@ export function Messages() {
             " together this week?",
       },
     ],
-    last = useRef<HTMLDivElement>(null);
+    last = useRef(null);
   let send = (message) => {
     patch({ chats: { ...d.chats, [i]: [...list, message] } });
     show(true);
@@ -666,13 +657,13 @@ export function Messages() {
           {[...people.slice(1), "Design group"]
             .map((p, k) => [p, k + 1])
             .filter(
-              ([p, k]: any) =>
+              ([p, k]) =>
                 p.toLowerCase().includes(q.toLowerCase()) ||
                 d.chats[k]?.some((m) =>
                   m.text?.toLowerCase().includes(q.toLowerCase()),
                 ),
             )
-            .map(([p, k]: any) => (
+            .map(([p, k]) => (
               <button
                 key={k}
                 aria-pressed={i === k}
@@ -787,7 +778,7 @@ function Answer({ m, last }) {
     </div>
   );
 }
-export function Tutor({ compact = false }: { compact?: boolean }) {
+export function Tutor({ compact = false }) {
   let { d, id, arg, page, patch, toast, close } = useApp(),
     [i, set] = useState(page === "course" && courses[+id] ? +id : 0),
     j =
@@ -801,7 +792,7 @@ export function Tutor({ compact = false }: { compact?: boolean }) {
     [q, write] = useState(""),
     [thinking, wait] = useState(false),
     [file, attach] = useState(null),
-    log = useRef<HTMLDivElement>(null),
+    log = useRef(null),
     messages = d.conversations[n] || [],
     lesson = lessons[i][j];
   useEffect(() => {
@@ -822,7 +813,7 @@ export function Tutor({ compact = false }: { compact?: boolean }) {
       ].findIndex((r) => r.test(text.toLowerCase()));
     let notes = Object.entries(d.notes)
       .filter(([k]) => k.startsWith(i + "-"))
-      .flatMap(([k, v]: any) => v.map((o) => o.text))
+      .flatMap(([k, v]) => v.map((o) => o.text))
       .join(". ");
     if (file?.type?.startsWith("text")) {
       let blob = await import("idb-keyval").then((m) => m.get(file.id));
@@ -868,9 +859,7 @@ export function Tutor({ compact = false }: { compact?: boolean }) {
     }, 500);
   }
   function voice() {
-    let Speech =
-      (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition;
+    let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Speech) return toast("Voice input is unavailable in this browser.");
     let r = new Speech();
     r.onresult = (e) => write(e.results[0][0].transcript);
@@ -1166,9 +1155,9 @@ export function Room() {
   let { d, id, patch, open, toast } = useApp(),
     session = events(d).find((s) => s.id === id),
     [tab, change] = useState(0),
-    [stream, set] = useState<MediaStream>(null),
-    video = useRef<HTMLVideoElement>(null),
-    board = useRef<HTMLCanvasElement>(null),
+    [stream, set] = useState(null),
+    video = useRef(null),
+    board = useRef(null),
     drawing = useRef(false),
     messages = d.threads[id] || [];
   useEffect(() => {

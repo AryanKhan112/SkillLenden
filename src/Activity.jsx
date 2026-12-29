@@ -12,21 +12,11 @@ import {
   Star,
 } from "lucide-react";
 import { day, Icon, stamp, useApp } from "./core";
-const weekday = { weekday: "short" } as const;
-const short = { month: "short", day: "numeric" } as const;
+const weekday = { weekday: "short" };
+const short = { month: "short", day: "numeric" };
 const format = (v) =>
   v >= 60 ? Math.floor(v / 60) + "h " + (v % 60) + "m" : v + " min";
-export function Chart({
-  data,
-  len = 7,
-  group = 1,
-  compact = false,
-}: {
-  data: number[];
-  len?: number;
-  group?: number;
-  compact?: boolean;
-}) {
+export function Chart({ data, len = 7, group = 1, compact = false }) {
   const [bars, set] = useState(compact),
     [index, pick] = useState(-1),
     id = useId(),

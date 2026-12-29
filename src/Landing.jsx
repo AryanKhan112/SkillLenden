@@ -1,39 +1,24 @@
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import {
   Plus,
   Film,
   Camera,
   PenTool,
   ChartSpline,
-  Sparkles,
   Play,
   Pause,
   Menu,
   X,
-  ChevronDown,
   ChevronUp,
-  Star,
-  Check,
-  GraduationCap,
-  Zap,
-  Heart,
   MessageCircle,
-  Globe2,
   Radio,
-  Link,
   BookOpen,
-  ArrowLeftRight,
 } from "lucide-react";
 import {
   SiReact,
   SiFigma,
   SiPython,
   SiJavascript,
-  SiBlender,
-  SiNotion,
-  SiTypescript,
-  SiGithub,
   SiTensorflow,
 } from "react-icons/si";
 import {
@@ -43,9 +28,7 @@ import {
   Arrows,
   Icon,
   Avatar,
-  Stack,
   Person,
-  Bar,
   Ring,
   art,
   cover,
@@ -58,10 +41,9 @@ import {
   useTimer,
   go,
   icons,
-  offer,
   Tabs,
 } from "./core";
-import { Stage, Walkthrough, portrait, Burst } from "./Stage";
+import { Stage, Walkthrough, portrait } from "./Stage";
 const tools = [
   ["Figma", SiFigma, "#f75037", 0],
   ["React", SiReact, "#10b4e5", 1],
@@ -73,7 +55,7 @@ const tools = [
   ["Data Science", ChartSpline, "#008989", 2],
   ["TensorFlow", SiTensorflow, "#fa8c23", 2],
   ["Canva", SiFigma, "#00bcca", 4],
-] as const;
+];
 const links = [
   ["Home", "home"],
   ["Explore", "explore"],
@@ -175,9 +157,7 @@ export function Landing() {
                 go(
                   name === "JavaScript"
                     ? "exchange/JavaScript"
-                    : ["Notion", "GitHub", "Blender", "TypeScript"].includes(
-                          name,
-                        )
+                    : ["Notion", "GitHub", "Blender"].includes(name)
                       ? "discover"
                       : "course/" + i,
                 )
@@ -560,7 +540,7 @@ function FeatureGrid() {
 function Gallery() {
   let [cat, set] = useState(0),
     { open } = useApp(),
-    ref = useRef<HTMLDivElement>(null);
+    ref = useRef(null);
   return (
     <section className="section" id="showcase">
       <span className="eyebrow">Community showcase • Examples</span>

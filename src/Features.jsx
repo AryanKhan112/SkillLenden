@@ -306,7 +306,7 @@ function Composer() {
       let uploaded = await Promise.all(
         Array.from(list)
           .slice(0, 6)
-          .map((v: File) => upload(v)),
+          .map((v) => upload(v)),
       );
       add([...files, ...uploaded].slice(0, 6));
     } catch (e) {
